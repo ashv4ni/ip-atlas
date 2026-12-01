@@ -1,0 +1,12 @@
+.pytest_cache/
+__pycache__/
+qa-*.png
+.sites-runtime/
+.sites-checkout/
+node_modules/
+.openai/
+.github-auth/
+.env
+.env.*
+!.env.example
+.DS_Store

@@ -1,0 +1,13 @@
+services:
+  web:
+    image: nginx:alpine
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:5173:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
