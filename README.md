@@ -4,9 +4,11 @@ Bản web và **15 slide có sơ đồ, dẫn nguồn, ghi chú thuyết trình*
 
 ## Mở bài và trình chiếu
 
+Web công khai: https://ashv4ni.github.io/ip-atlas/.
+
 Trang cục bộ: http://localhost:5173. Chạy `docker compose up -d`; dừng `docker compose down`. Hoặc `python3 -m http.server 5173 --directory dist`.
 
-Chọn **Slide báo cáo**. Phím trái/phải chuyển slide; Home/End về đầu/cuối; N bật/tắt ghi chú thuyết trình; Esc thoát. **Mở thí nghiệm** trở về phần phân tích liên quan. Khi mở lại slide, vị trí trình bày được giữ.
+Chọn **Slide báo cáo**. Phím trái/phải hiện hoặc ẩn từng bước, rồi mới chuyển slide. PageUp/PageDown chuyển slide trực tiếp; Home/End về đầu/cuối; N bật/tắt ghi chú; Esc thoát. **Hiện tất cả** mở toàn bộ bước của slide hiện tại. **Mở thí nghiệm** mở lab trong một dialog nằm trên slide, giữ nguyên slide index và bước reveal. Esc đóng lab và trở lại đúng vị trí. Slider và ô chọn trong lab không điều khiển slide.
 
 ## Xuất bản lên GitHub Pages
 
@@ -36,7 +38,7 @@ Tham khảo: [hướng dẫn workflow GitHub Pages](https://docs.github.com/en/p
 
 ## Cơ sở nghiên cứu
 
-Nguồn gốc là PDF đi kèm. Đã đối chiếu RFC 791, 1812, 1122, 1071, 1624, 6864, 1191, 8900, 2474, 3168 và 1958, cùng bảng Protocol Numbers của IANA. Vai trò, liên kết và đoạn liên quan của từng nguồn nằm trong `dist/lesson-data.js`, được hiển thị ở mục **Nguồn tham khảo** và trên từng slide.
+Nguồn gốc là PDF đi kèm. Đã đối chiếu RFC 791, 1812, 1122, 1071, 1624, 6864, 1191, 8900, 2474, 3168 và 1958, bổ sung RFC 792, RFC 5737, cùng bảng Protocol Numbers của IANA. Vai trò, liên kết và đoạn liên quan của từng nguồn nằm trong `dist/lesson-data.js`, được hiển thị ở mục **Nguồn tham khảo** và trên từng slide.
 
 Các điểm làm rõ: TTL khi forwarding; checksum chỉ kiểm tra header; cập nhật checksum tăng dần; ý nghĩa IPv4 Identification theo RFC 6864; thời hạn ghép khác TTL; ToS cũ và DSCP/ECN; khả năng phân mảnh khác khuyến nghị tránh phụ thuộc vào phân mảnh. Không biến phần mở rộng thành bài báo cáo về giao thức khác.
 
@@ -46,10 +48,27 @@ Các điểm làm rõ: TTL khi forwarding; checksum chỉ kiểm tra header; c�
 
 `python3 -m pytest tests/test_browser.py -q` kiểm tra giao diện, các thí nghiệm, phạm vi IP, 15 slide, ghi chú, bàn phím, lưu quiz, 5 cỡ màn hình và axe ở hai theme. Cần pytest, Playwright, Chromium. Axe tùy chọn đọc `/tmp/ip-axe.min.js`; nếu thiếu sẽ báo bỏ qua kiểm tra tương ứng.
 
-Font Manrope và Tabler Icons lưu cục bộ, có giấy phép trong assets. Theme theo hệ thống hoặc lựa chọn đã lưu. Hỗ trợ reduced motion. Trang đang phục vụ cục bộ, chưa xuất bản lên Sites.
+Font Manrope và Tabler Icons lưu cục bộ, có giấy phép trong assets. Theme theo hệ thống hoặc lựa chọn đã lưu. Hỗ trợ reduced motion. Website triển khai bằng GitHub Pages, tự cập nhật khi push vào `main`.
 
 ## Giao diện theo trang tham chiếu
 
 Tham chiếu: https://www.anthropic.com/claude-fable-and-mythos-5-2. Phần mở đầu tối với serif lớn, tuyến datagram hình cung và mục lục nét chấm; bài viết chuyển sang nền giấy, cột đọc hẹp và hình minh họa kỹ thuật mở rộng. Mục lục bên trái theo dõi vị trí đọc, ẩn trên di động. Slide dùng cùng hệ chữ và palette.
 
-Font Source Serif 4 được tự lưu cục bộ, hỗ trợ tiếng Việt và có giấy phép OFL trong assets. Không sử dụng font độc quyền hay logo Anthropic. Giao diện bài viết mặc định sáng; lựa chọn tối của người dùng được lưu riêng cho thiết kế này. Các phép tính và nguồn kỹ thuật không thay đổi.
+Font Source Serif 4 được tự lưu cục bộ, hỗ trợ tiếng Việt và có giấy phép OFL trong assets. Không sử dụng font độc quyền hay logo Anthropic. Giao diện bài viết mặc định sáng; lựa chọn tối của người dùng được lưu riêng cho thiết kế này. Các RFC nền tảng được giữ; cải tiến mô phỏng theo review được mô tả bên dưới.
+
+
+## Cải tiến theo review
+
+Đối chiếu chi tiết ở [REVIEW-CHANGES.md](REVIEW-CHANGES.md). Giữ bìa tối, Source Serif 4, nền giấy, mục lục bên và palette hiện tại. Các màu dịu trong sơ đồ header chỉ mã hóa nhóm chức năng.
+
+- Bảng chuyển tiếp đổi theo IP đích, có ví dụ prefix dài nhất và default route tùy chọn.
+- TTL có vòng lặp; frame Ethernet minh họa địa chỉ MAC từng liên kết và IP hai đầu.
+- Best effort nhận từng datagram trong nhóm năm gói độc lập.
+- Header Explorer đọc tới bit, có IHL 5–15, Hex/Binary/Decimal và ví dụ Flags/Offset F2. Đây là bản header riêng; checksum và options/padding cập nhật khi IHL đổi.
+- Checksum so sánh Trước/Sau và đánh dấu các byte thực sự thay đổi.
+- Fragment dùng tỷ lệ thật, byte range, header từng mảnh và overhead. Buffer nhận từng fragment, không đếm trùng, có mất mảnh và sự kiện timeout.
+- Full Datagram Journey có bảy kịch bản; Back/Next/Play/Pause/Reset dùng các snapshot sinh từ logic IP thật trong `dist/ip-core.js`.
+- `dist/labs.js` khởi tạo mỗi lab một lần. Trình chiếu di chuyển chính DOM node vào overlay rồi trả lại bài đọc, không nhân bản phép tính hoặc ID.
+- 15 slide có các bước reveal và lời dẫn gợi ý 20 phút. Nếu báo cáo 15 phút, lược phần cộng checksum và các nhánh lỗi nâng cao.
+
+`npm run check` bao gồm cả state machine, ghép mảnh trùng/sai thứ tự, prefix matching, IHL và các nhánh lỗi. Kiểm tra trình duyệt bao gồm viewport máy chiếu 1280×720 và 1920×1080, lab overlay và thao tác bàn phím. Chưa thay thế việc thử với người học thật hoặc máy chiếu vật lý.

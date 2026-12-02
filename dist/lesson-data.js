@@ -11,24 +11,264 @@ export const references=[
  {id:'dscp',title:'RFC 2474',detail:'Trường DS thay cách diễn giải ToS cũ; DSCP chiếm 6 bit.',url:'https://www.rfc-editor.org/rfc/rfc2474.html'},
  {id:'ecn',title:'RFC 3168',detail:'2 bit ECN trong byte dịch vụ IP dùng cho cơ chế thông báo tắc nghẽn khi được hỗ trợ.',url:'https://www.rfc-editor.org/rfc/rfc3168.html'},
  {id:'iana',title:'IANA / Protocol Numbers',detail:'Bảng đăng ký chính thức của trường Protocol: ví dụ TCP=6, UDP=17; phân biệt protocol number với port.',url:'https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml'},
+ {id:'routing',title:'RFC 1812 / Forwarding',detail:'§5.2.4.3: khớp địa chỉ đích và chọn prefix cụ thể nhất trong mô hình chuyển tiếp thông thường.',url:'https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3'},
+ {id:'feedback',title:'RFC 792 / Phản hồi lỗi',detail:'ICMP Time Exceeded 11/0 và Fragmentation Needed 3/4 được minh họa như phản hồi lỗi. Các ngoại lệ gửi ICMP theo RFC 1812 §4.3.2.7; không giảng ICMP riêng.',url:'https://www.rfc-editor.org/rfc/rfc792.html'},
+ {id:'docs',title:'RFC 5737',detail:'Các dải 192.0.2.0/24, 198.51.100.0/24 và 203.0.113.0/24 dành cho tài liệu minh họa.',url:'https://www.rfc-editor.org/rfc/rfc5737.html'},
  {id:'architecture',title:'RFC 1958',detail:'§2: nguyên lý kiến trúc, giữ chức năng đầu cuối ở nơi có thể kiểm tra đúng kết quả đầu cuối.',url:'https://www.rfc-editor.org/rfc/rfc1958.html'}
 ];
 
-// Each slide makes one claim. The diagram is evidence; notes explain its limits.
+// One question per slide; points are revealed before advancing to the next slide.
 export const reportSlides=[
- {topic:'Vấn đề cần giải quyết',title:'Các mạng khác nhau cần một định dạng chung.',claim:'IP cho phép cùng một datagram đi qua những liên kết có cách truyền khác nhau.',kind:'layers',points:['Tầng dưới lo một liên kết. IP lo qua nhiều mạng.','Router chỉ quyết định chặng tiếp theo.'],notes:'Mở đầu bằng tình huống: máy A gửi dữ liệu đến B nhưng giữa chúng có nhiều mạng. Nếu mỗi mạng dùng một cách đánh địa chỉ và đóng gói riêng, bên gửi sẽ phải hiểu mọi mạng trên đường. IP đặt một định dạng datagram chung lên trên các liên kết đó.\nHình đóng gói chỉ diễn tả quan hệ bao chứa, không vẽ đúng tỉ lệ kích thước. Bài này phân tích IPv4 theo mục 3.1 của tài liệu.',refs:['course','ip']},
- {topic:'Đơn vị vận chuyển',title:'Một datagram tự mang chỉ dẫn của nó.',claim:'Header mô tả cách xử lý; payload là dữ liệu cần mang đi.',kind:'packet',points:['Ví dụ xuyên suốt: 4.000 B = 20 B header + 3.980 B payload.','Source và Destination đều dài 32 bit.'],notes:'Có thể ví header như phần ghi thông tin trên một bưu kiện, nhưng dừng phép ví ở đó: IP xử lý các bit theo trường định sẵn, không đọc địa chỉ bằng ngôn ngữ tự nhiên. Datagram trong ví dụ là dữ liệu mô phỏng có các giá trị header hợp lệ.\nIPv4 address xác định đầu giao tiếp; không nên nói đây là căn cước vĩnh viễn của một người hoặc thiết bị.',refs:['course','ip']},
- {topic:'Mô hình dịch vụ',title:'Gửi độc lập không có nghĩa là đến theo thứ tự.',claim:'IP là phi kết nối và best effort: không cam kết giao hàng, thứ tự hoặc loại bỏ trùng lặp.',kind:'delivery',points:['Mất datagram không làm IP tự truyền lại.','Nếu cần độ tin cậy, tầng trên phải có cơ chế phù hợp.'],notes:'Đưa ra ba gói 1, 2, 3 rồi hỏi: nếu chúng đến 1, 3, 2 thì IP có vi phạm cam kết không? Câu trả lời là không. Không có kết nối ở IP nghĩa là không phải thiết lập một phiên IP trước để mỗi datagram được chuyển đi.\nĐừng diễn giải thành router không có trạng thái nào: router vẫn có bảng chuyển tiếp, hàng đợi và cấu hình. Best effort là giới hạn dịch vụ, không phải chủ trương chuyển dữ liệu tùy tiện.',refs:['ip','architecture']},
- {topic:'Chuyển tiếp',title:'Đích cuối giữ nguyên, chặng tiếp theo thay đổi.',claim:'Trong chuyển tiếp unicast thông thường, router đọc IP đích rồi chọn một đầu ra.',kind:'route',points:['A → R1 → R2 → R3 → B.','Ví dụ không có NAT, source routing hay tunnel.'],notes:'Hỏi cả lớp: khi datagram đến R2, địa chỉ đích có đổi thành R3 không? Không. Đích vẫn là B, còn R3 chỉ là chặng kế tiếp.\nRouting tạo ra thông tin đường đi; forwarding sử dụng thông tin ấy cho từng gói. Không cần giảng các giao thức định tuyến trong bài IP này. Các liên kết ở thí nghiệm TTL có MTU 9000 B để không phát sinh phân mảnh cùng lúc.',refs:['router','course']},
- {topic:'Giới hạn hành trình',title:'TTL ngăn một datagram chạy vòng vô hạn.',claim:'Router giảm TTL ít nhất 1 khi chuyển tiếp; không chuyển tiếp nếu TTL đã cạn.',kind:'ttl',points:['TTL 4 qua ba router còn 1 tại máy B.','TTL 2 bị loại khi R2 định chuyển tiếp.'],notes:'Dùng nút từng chặng trên web trước, rồi chuyển TTL từ 4 xuống 2. Người nghe thấy vì sao cần trường này thay vì chỉ học thuộc tên.\nTên Time to Live có nguồn gốc đo thời gian; trên tuyến thông thường nó hoạt động như giới hạn số chặng. Điểm chặt chẽ: một gói có TTL 1 gửi đến chính router không bị loại chỉ vì giá trị đó; giảm TTL áp dụng khi router chuyển tiếp.',refs:['router']},
- {topic:'Đọc cấu trúc',title:'Header là một bản đồ bit có ranh giới chính xác.',claim:'Mỗi hàng trong sơ đồ có 32 bit. IHL cho biết payload bắt đầu ở đâu.',kind:'header',points:['IHL=5 → 5×4=20 B; IHL tối đa 15 → 60 B.','Total Length tính cả header, tối đa 65.535 B.'],notes:'Chỉ vào hàng đầu: 4+4+8+16=32 bit. Giải thích IHL cần thiết vì options làm header có độ dài thay đổi.\nCho một câu tính nhanh: Total Length 1500, IHL 6 thì payload bao nhiêu? Header 24 B, payload 1476 B. Đây là phép trừ kích thước, không phải phân mảnh. Các thông số này thuộc IPv4.',refs:['course','ip']},
- {topic:'Các trường phục vụ xử lý',title:'Địa chỉ, loại payload và cách xử lý là ba việc khác nhau.',claim:'Source/Destination chỉ hai đầu; Protocol chỉ bộ xử lý payload; byte dịch vụ gợi ý cách xử lý.',kind:'fields',points:['Protocol 6: TCP; 17: UDP. Protocol không phải port.','ToS trong slide cũ; hiện nay là DSCP 6 bit + ECN 2 bit.'],notes:'Đi qua toàn bộ header theo nhóm thay vì đọc tên từng ô như một danh sách. Nhóm kích thước: Version, IHL, Total Length. Nhóm hai đầu: Source, Destination. Nhóm xử lý: byte dịch vụ và Protocol. Nhóm hành trình: TTL, Checksum. Nhóm phân mảnh sẽ dùng ngay sau.\nDSCP không tự tạo cam kết giao hàng. ECN có chức năng riêng về tắc nghẽn, không đồng nghĩa với độ ưu tiên.',refs:['course','dscp','ecn','iana']},
- {topic:'Kiểm tra lỗi',title:'TTL đổi thì header checksum phải đổi.',claim:'Checksum IPv4 chỉ bao phủ header, không bao phủ payload.',kind:'checksum',points:['Ghép byte thành từ 16 bit, cộng bù một, đảo bit.','Sửa payload không làm checksum header thay đổi.'],notes:'Mở thí nghiệm checksum: đầu tiên giảm TTL rồi tính lại, sau đó sửa một bit header mà không cập nhật checksum. Hai tình huống khác nhau phải cho hai kết quả kiểm tra khác nhau.\nChecksum không phải chữ ký bảo mật. Router có thể cập nhật tăng dần theo RFC 1624; việc tính lại toàn bộ trên web chỉ nhằm minh họa kết quả. Tổng bao gồm checksum hợp lệ có các bit bằng 1.',refs:['sum','increment']},
- {topic:'Giới hạn kích thước',title:'Một liên kết hẹp làm thay đổi cách gửi.',claim:'MTU là số byte IP tối đa của một gói trên liên kết, gồm IP header.',kind:'mtu',points:['4.000 B vừa MTU 9.000 B, không vừa MTU 1.500 B.','MTU là kích thước; Mbps là tốc độ truyền.'],notes:'Không gọi MTU là băng thông. Một đường rất nhanh vẫn có thể có MTU 1500 B; tốc độ và kích thước là hai đại lượng khác nhau.\nKhi hạ MTU trong ví dụ, các giá trị địa chỉ không đổi. Điều thay đổi là payload phải đi trong nhiều IP packet nhỏ hơn nếu IPv4 được phép phân mảnh.',refs:['course','mtu']},
- {topic:'Phân mảnh',title:'Chia payload, mỗi mảnh mang một IP header.',claim:'DF quyết định có được chia; MF và Offset mô tả các phần của datagram gốc.',kind:'fragments',points:['DF=1 và quá MTU: không được tự xóa DF để chia.','Offset tính vị trí theo đơn vị 8 B, không tính header.'],notes:'Giải thích thứ tự: trước hết biết có được chia hay không (DF), sau đó gắn vị trí cho từng phần (Offset), cuối cùng biết phần nào là cuối (MF).\nMọi mảnh không phải mang cùng một header nguyên xi: Total Length, Flags/Offset và Checksum có thể khác. Phần dữ liệu của mỗi mảnh trước mảnh cuối là bội số của 8 B trong mô hình không có options này.',refs:['course','ip']},
- {topic:'Bài toán tính được',title:'Tính ba mảnh từ một datagram 4.000 B.',claim:'3.980 B dữ liệu được chia thành 1.480 + 1.480 + 1.020 B.',kind:'fragment-table',points:['Offset: 0, 185, 370. MF: 1, 1, 0.','Tổng dữ liệu vẫn 3.980 B; tổng byte IP truyền thành 4.040 B.'],notes:'Viết từng phép tính: floor((1500-20)/8)×8=1480. Mảnh hai bắt đầu ở byte 1480, nên offset 185. Mảnh ba bắt đầu ở byte 2960, nên offset 370. Mảnh cuối mang 1020 B dữ liệu và 20 B header, tổng 1040 B.\nCâu dễ nhầm: 4000 B là toàn datagram, không phải payload. Ba header 20 B tạo thêm 40 B so với một header ban đầu. Không cộng thêm header tầng liên kết trong phép tính này.',refs:['course','ip']},
- {topic:'Tập hợp lại',title:'Đến sai thứ tự vẫn có thể ghép đúng.',claim:'Đích dùng vị trí của từng mảnh, không dùng thứ tự chúng đến.',kind:'reassembly',points:['Nhóm ghép: Source, Destination, Protocol và Identification.','Một mảnh cuối tới trước vẫn chưa chứng minh đã đủ dữ liệu.'],notes:'Cho F3 đến trước, F1 đến sau, F2 đến cuối. MF=0 của F3 cho biết điểm cuối, nhưng khoảng byte giữa còn trống nên chưa được giao payload đầy đủ lên tầng trên.\nID không phải số thứ tự giao hàng cho tất cả lưu lượng. RFC 6864 làm rõ atomic datagram: DF=1, MF=0, Offset=0 thì ID không có ý nghĩa ghép mảnh. Không dùng ID để suy ra các datagram đã đến đúng thứ tự.',refs:['host','id']},
- {topic:'Một mảnh bị mất',title:'Thiếu một phần, cả datagram chưa hoàn chỉnh.',claim:'Không giao một payload thiếu lỗ lên tầng trên như thể đã nhận đủ.',kind:'loss',points:['Hết thời gian ghép thì bỏ trạng thái chưa hoàn chỉnh.','IP không tự yêu cầu truyền lại mảnh còn thiếu.'],notes:'Trong lab, bỏ F2 rồi giả lập hết hạn. Giải thích đây là một sự kiện mô phỏng, không phải bộ đếm thời gian cố định cho mọi hệ điều hành.\nCần phân biệt timeout ghép mảnh với TTL khi chuyển tiếp. Hai cơ chế bảo vệ hai tài nguyên khác nhau: vòng đời gói đang đi và bộ nhớ giữ mảnh ở đích. Chính sách truyền lại nếu có thuộc tầng trên.',refs:['host','architecture']},
- {topic:'Từ cơ chế đến triển khai',title:'Biết phân mảnh để hiểu vì sao nên tránh phụ thuộc vào nó.',claim:'Khả năng trong đặc tả không đồng nghĩa là lựa chọn tối ưu trên mọi đường đi.',kind:'pmtu',points:['Path MTU là MTU nhỏ nhất trên đường đi hiện tại.','PMTUD giúp nguồn điều chỉnh kích thước khi có thông tin phù hợp.'],notes:'Giữ đúng mức mở rộng: không giảng một bài giao thức báo lỗi khác. Nói nguồn có thể nhận phản hồi về giới hạn đường đi và gửi nhỏ hơn, nhưng phản hồi cũng có thể bị lọc hoặc không đến.\nRFC 8900 giải thích tính dễ hỏng của phân mảnh qua hạ tầng thực. Đừng nói IPv4 đã cấm phân mảnh; đó là đánh đồng cơ chế được hỗ trợ với khuyến nghị triển khai.',refs:['mtu','frag']},
- {topic:'Bảo vệ kết luận',title:'Nêu được giả định thì mới nêu được kết luận.',claim:'Trong ví dụ: IPv4 unicast, không NAT, header 20 B, không options, các mảnh không chồng lấn.',kind:'summary',points:['IP chuyển từng datagram độc lập qua các mạng.','Header cho biết cách chuyển tiếp và cách ghép khi bị chia.'],notes:'Kết lại bằng câu hỏi thay vì khẩu hiệu: nếu sửa payload mà header checksum vẫn hợp lệ, điều gì được chứng minh? Chỉ rằng phép kiểm tra header không phát hiện lỗi ở header đó.\nMời người nghe tự kể lại vòng đời: nguồn đóng gói → router chuyển tiếp, giảm TTL → nếu cần và được phép thì phân mảnh → đích ghép đủ rồi giao lên trên. Đây là khung để trả lời các câu hỏi kỹ thuật tiếp theo.',refs:['course','router','host']}
+  {
+    "topic": "Vì sao cần IP?",
+    "title": "Làm sao đi qua nhiều mạng?",
+    "claim": "Máy tính và máy chủ có thể ở hai mạng khác nhau. Cần một bộ quy tắc mà các mạng cùng hiểu.",
+    "kind": "why",
+    "lab": "full",
+    "points": [
+      "Ethernet, Wi-Fi và các liên kết trung gian có cách truyền riêng.",
+      "IP cung cấp định dạng datagram chung để dữ liệu được chuyển tiếp xuyên mạng."
+    ],
+    "notes": "Gợi ý 1 phút. Hỏi: khi mở một trang web ở xa, máy tính có nối trực tiếp tới máy chủ không? Chỉ vào các mạng nằm giữa. Đừng định nghĩa datagram trước khi đặt bài toán.\nSau khi hiện từng bước, chốt: tầng liên kết đi một chặng; IP giúp dữ liệu đi qua các mạng. Lời chuyển: bộ quy tắc này gồm nhiều thứ hơn một địa chỉ.",
+    "refs": [
+      "course",
+      "ip"
+    ]
+  },
+  {
+    "topic": "Hiểu đúng khái niệm",
+    "title": "Địa chỉ là một phần của IP.",
+    "claim": "IP Protocol là bộ quy tắc. IP Address là thông tin địa chỉ được dùng trong bộ quy tắc đó.",
+    "kind": "terms",
+    "lab": "encapsulation",
+    "points": [
+      "Header mang địa chỉ và chỉ dẫn; payload là dữ liệu cần chở.",
+      "IP datagram = IP header + payload."
+    ],
+    "notes": "Gợi ý 1 phút. Hỏi: 203.0.113.8 có phải toàn bộ giao thức IP không? Đây là một địa chỉ logic của đầu giao tiếp, không phải căn cước vĩnh viễn của người hay thiết bị.\nGiới thiệu header và payload bằng cùng một gói sẽ dùng suốt bài. Router là thiết bị chuyển tiếp giữa các mạng. Chuyển sang nơi IP nằm trong quá trình đóng gói.",
+    "refs": [
+      "course",
+      "ip"
+    ]
+  },
+  {
+    "topic": "Đóng gói",
+    "title": "Mỗi tầng giải quyết một câu hỏi.",
+    "claim": "IP nhận dữ liệu từ tầng trên, thêm header và nhờ tầng liên kết truyền qua chặng hiện tại.",
+    "kind": "layers",
+    "lab": "encapsulation",
+    "points": [
+      "Tầng giao vận có port; trường Protocol trong IP chỉ loại giao thức payload.",
+      "IP không cần hiểu nội dung HTTP để chuyển tiếp."
+    ],
+    "notes": "Gợi ý 1 phút. Mở lab Đóng gói ngay trong slide, chọn từng tầng. Ứng dụng: dữ liệu có ý nghĩa gì? Giao vận: giao cho điểm cuối ứng dụng nào? Internet: đưa về phía IP đích ra sao? Liên kết: đi chặng hiện tại bằng cách nào?\nĐừng nói 3.980 B chỉ là dữ liệu ứng dụng: IP payload có thể chứa cả TCP header và dữ liệu ứng dụng. Trailer tầng liên kết phụ thuộc công nghệ.",
+    "refs": [
+      "ip",
+      "iana"
+    ]
+  },
+  {
+    "topic": "Gói tin xuyên suốt",
+    "title": "Tạo một datagram 4.000 byte.",
+    "claim": "A thêm IP header 20 B vào payload 3.980 B. Mỗi datagram tự mang thông tin cần để được xử lý.",
+    "kind": "packet",
+    "lab": "header",
+    "points": [
+      "Source 192.0.2.10; Destination 203.0.113.8.",
+      "TTL ban đầu 4; Protocol 6; ID 0x4A21; DF=0."
+    ],
+    "notes": "Gợi ý 1 phút. Hỏi: 4.000 B là payload hay cả gói? Cả gói, nên dữ liệu IP mang theo là 3.980 B. Header không vẽ đúng tỷ lệ trong hình bao chứa; nhãn kích thước là giá trị thật.\nCác địa chỉ dùng trong tài liệu minh họa, không gửi lưu lượng thật. Từ đây mọi cơ chế đều áp dụng lên cùng ví dụ này.",
+    "refs": [
+      "course",
+      "ip",
+      "docs"
+    ]
+  },
+  {
+    "topic": "Quyết định tại router",
+    "title": "Router chọn chặng kế bằng IP đích.",
+    "claim": "Destination là đích cuối. Next hop là router kế tiếp được chọn từ bảng chuyển tiếp.",
+    "kind": "forwarding",
+    "lab": "forwarding",
+    "points": [
+      "203.0.113.8 khớp 203.0.113.0/24: R1 chọn R2.",
+      "Frame mới gửi đến next hop; IP đích trong ví dụ không NAT vẫn là B."
+    ],
+    "notes": "Gợi ý 1,5 phút. Mở lab, đổi đích sang 198.51.100.8 và chỉ vào dòng bảng thay đổi. Hỏi: tại sao IP đích vẫn là B nhưng frame lại gửi đến R1? L2 giao một chặng; L3 giữ địa chỉ hai đầu.\nBảng này có sẵn. Không đi sang OSPF/BGP. Nếu cần phản biện, bật ví dụ prefix dài nhất và tuyến mặc định. Ví dụ rẽ nhánh riêng với tuyến thẳng A–B ở lab TTL.",
+    "refs": [
+      "router",
+      "routing"
+    ]
+  },
+  {
+    "topic": "Giới hạn hành trình",
+    "title": "TTL chặn gói chạy vòng.",
+    "claim": "Router giảm TTL khi chuyển tiếp. TTL đầu vào 1 thì không được gửi packet sang hop tiếp theo.",
+    "kind": "ttl",
+    "lab": "ttl",
+    "points": [
+      "Ví dụ bình thường: TTL 4 qua ba router còn 1 tại B.",
+      "Vòng lặp vẫn kết thúc bằng loại bỏ; IP không tự tăng TTL hay gửi lại."
+    ],
+    "notes": "Gợi ý 1,5 phút. Hỏi: nếu bảng đường đi sai và R3 gửi ngược về R1, gói tồn tại tới bao giờ? Mở chế độ Vòng lặp rồi bấm từng chặng; dừng ở bước TTL cạn.\nChỉ ra phản hồi ICMP 11/0 khi đủ điều kiện. Không biến thành bài ICMP. Gói có TTL=1 gửi đến chính router không bị loại chỉ vì giá trị đó; ở đây đều cần chuyển tiếp. MAC đổi từng liên kết, IP hai đầu giữ nguyên trong ví dụ không NAT.",
+    "refs": [
+      "router",
+      "feedback"
+    ]
+  },
+  {
+    "topic": "Giới hạn dịch vụ",
+    "title": "IP gửi từng datagram độc lập.",
+    "claim": "IP không thiết lập phiên trước khi gửi và không cam kết giao hàng, thứ tự hay tự truyền lại.",
+    "kind": "delivery",
+    "lab": "delivery",
+    "points": [
+      "Có thể nhận 1, 3, 2, 5: datagram 4 mất, 3 tới trước 2.",
+      "Nếu ứng dụng cần khôi phục, cơ chế phù hợp phải nằm ở tầng trên."
+    ],
+    "notes": "Gợi ý 1 phút. Chọn tình huống sai thứ tự và mất gói, nhận từng datagram rồi hỏi IP có vi phạm cam kết không. Không: best effort không đưa ra các đảm bảo này.\nCác số là nhãn để theo dõi, không phải số thứ tự chung do IP cung cấp. Đây là nhiều datagram độc lập, không phải các fragment của một datagram. Router vẫn có bảng, hàng đợi và cấu hình.",
+    "refs": [
+      "ip",
+      "architecture"
+    ]
+  },
+  {
+    "topic": "Bản đồ header",
+    "title": "Mỗi nhóm trường giải quyết một việc.",
+    "claim": "Header có ranh giới bit chính xác; hiểu nhiệm vụ từng nhóm giúp đọc nó thay vì học thuộc một danh sách.",
+    "kind": "header",
+    "lab": "header",
+    "points": [
+      "Định dạng, địa chỉ, hành trình và xử lý payload có vai trò khác nhau.",
+      "Identification, Flags và Offset sẽ dùng khi chia và ghép mảnh."
+    ],
+    "notes": "Gợi ý 1 phút. Chỉ hàng đầu: 4+4+8+16=32 bit. Chọn các nhóm trong lab để thấy vị trí vẫn không đổi.\nNhắc byte dịch vụ hiện là DSCP 6 bit + ECN 2 bit; ToS trong slide môn học là cách diễn giải trước đây. DSCP không tự bảo đảm giao hàng. Source/Destination 32 bit; Protocol không phải port.",
+    "refs": [
+      "course",
+      "ip",
+      "dscp",
+      "ecn"
+    ]
+  },
+  {
+    "topic": "Đọc tới từng bit",
+    "title": "0x45 chứa Version 4 và IHL 5.",
+    "claim": "Một byte đầu tiên có hai trường 4 bit. IHL đo độ dài header theo đơn vị 4 byte.",
+    "kind": "bits",
+    "lab": "header",
+    "points": [
+      "0100 là Version 4; 0101 là IHL 5.",
+      "IHL 5 × 4 = 20 B; IHL 6 thì header dài 24 B."
+    ],
+    "notes": "Gợi ý 1 phút. Mở Header Explorer, bấm Version rồi IHL để nhìn hai nửa byte. Kéo IHL từ 5 sang 6 và hỏi payload bắt đầu ở byte nào.\nĐây là header thí nghiệm riêng, options/padding và checksum đều cập nhật. Các lab hành trình tiếp tục dùng IHL 5. Có thể xem Flags/Offset chia 16 bit hoặc DSCP/ECN chia một byte.",
+    "refs": [
+      "course",
+      "ip"
+    ]
+  },
+  {
+    "topic": "Phát hiện lỗi",
+    "title": "Header đổi, checksum cần cập nhật.",
+    "claim": "IPv4 Header Checksum chỉ kiểm tra header; nó không kiểm tra payload hoặc xác thực người gửi.",
+    "kind": "checksum",
+    "lab": "checksum",
+    "points": [
+      "Giảm TTL và cập nhật checksum: vẫn hợp lệ.",
+      "Sửa một bit header, giữ checksum cũ: lỗi. Sửa riêng payload: header vẫn hợp lệ."
+    ],
+    "notes": "Gợi ý 1,5 phút. Mở so sánh Trước/Sau. Đổi lần lượt ba tình huống, chỉ byte TTL và hai byte checksum. Hỏi: payload đổi mà phép kiểm tra vẫn qua thì có mâu thuẫn không? Không, vì ngoài phạm vi header.\nChecksum không phát hiện mọi kiểu lỗi, không phải mật mã. Không suy ra checksum TCP/UDP hợp lệ. Phép cộng bù một đặt trong phần chi tiết; nếu chỉ có 15 phút, không trình bày toàn bộ phép cộng.",
+    "refs": [
+      "sum",
+      "increment",
+      "router"
+    ]
+  },
+  {
+    "topic": "Giới hạn liên kết",
+    "title": "4.000 B không vừa MTU 1.500 B.",
+    "claim": "MTU giới hạn số byte của IP packet trên liên kết, gồm IP header. Tốc độ truyền là một đại lượng khác.",
+    "kind": "mtu",
+    "lab": "fragment",
+    "points": [
+      "Liên kết 9.000 B cho datagram đi nguyên vẹn; liên kết 1.500 B thì không.",
+      "DF=0 cho phép IPv4 chia; DF=1 thì không được chia để vượt qua giới hạn."
+    ],
+    "notes": "Gợi ý 1 phút. Dừng trước khi hiện đáp án và hỏi cả lớp datagram có đi nguyên vẹn không. Đổi MTU trong lab từ 9000 xuống 1500.\nMTU không phải Mbps, cũng không phải toàn bộ kích thước frame Ethernet. Với DF=1, trong unicast đủ điều kiện router loại bỏ và gửi ICMP 3/4, có thể báo next-hop MTU. Chỉ liên hệ ngắn với PMTUD.",
+    "refs": [
+      "course",
+      "mtu",
+      "feedback"
+    ]
+  },
+  {
+    "topic": "Phân mảnh",
+    "title": "Mỗi mảnh có IP header riêng.",
+    "claim": "Chia 3.980 B payload thành các phần vừa MTU; header của từng fragment mô tả vị trí của phần đó.",
+    "kind": "fragments",
+    "lab": "fragment",
+    "points": [
+      "Mảnh trước mảnh cuối: ⌊(1500 − 20) / 8⌋ × 8 = 1480 B payload.",
+      "Ba mảnh: Total 1500 / 1500 / 1040; Offset 0 / 185 / 370; MF 1 / 1 / 0.",
+      "Payload vẫn 3.980 B; tổng byte IP thành 4.040 B, tăng 40 B header."
+    ],
+    "notes": "Gợi ý 2 phút. Tiến từng bước: datagram, giới hạn MTU, ba phần payload, cuối cùng bảng số. Offset không tính header và dùng đơn vị 8 B. F2 bắt đầu byte 1480 nên offset 185; F3 bắt đầu 2960 nên offset 370.\nMỗi mảnh mang IP header. Source, Destination, Protocol, ID giữ cùng nhóm; Total Length, MF, Offset và checksum được cập nhật. Không nói header các mảnh giống nhau hoàn toàn. Các thanh trong lab có tỷ lệ thực.",
+    "refs": [
+      "course",
+      "ip"
+    ]
+  },
+  {
+    "topic": "Tập hợp tại đích",
+    "title": "Ghép bằng vị trí, không bằng thứ tự đến.",
+    "claim": "Đích chỉ giao payload sau khi có đủ toàn bộ các byte cần thiết.",
+    "kind": "reassembly",
+    "lab": "fragment",
+    "points": [
+      "F3 đến trước: có điểm cuối nhưng mới nhận 1.020 B.",
+      "Thêm F1: 2.500 B; thiếu khoảng byte của F2.",
+      "Thêm F2: đủ 3.980 B. Nhận lặp một fragment không được tính thêm byte."
+    ],
+    "notes": "Gợi ý 2 phút. Mở lab, xóa buffer và nhấn Nhận F3, Nhận F1, Nhận F2. Trước bước cuối hỏi MF=0 đã đủ để giao chưa. Hãy nhấn lại một mảnh để thấy tổng byte không tăng.\nĐích dùng Source, Destination, Protocol và Identification để liên hệ mảnh; Offset đặt vị trí. Thiếu mảnh thì không giao payload thiếu. Giả lập timeout hủy buffer; timeout ghép khác TTL khi chuyển tiếp.",
+    "refs": [
+      "host",
+      "id"
+    ]
+  },
+  {
+    "topic": "Mô phỏng tổng hợp",
+    "title": "Nối các cơ chế thành một hành trình.",
+    "claim": "Cùng datagram 4.000 B đi từ A, qua R1/R2/R3, được ghép đủ tại B rồi giao payload lên trên.",
+    "kind": "full",
+    "lab": "full",
+    "points": [
+      "R1 kiểm tra, tra đường, TTL 4 → 3 và cập nhật checksum.",
+      "R2 gặp MTU 1500: TTL xuống 2, chia ba fragment.",
+      "R3 chuyển từng fragment với TTL 1; không ghép ở router.",
+      "B nhận đủ các khoảng byte rồi mới giao 3.980 B cho Protocol 6."
+    ],
+    "notes": "Gợi ý 2 phút. Mở lab ngay trong slide, chạy từng bước bằng tay. Mời người nghe nói trước trường nào sắp đổi rồi mới bấm tiếp.\nSau hành trình thành công, chọn một nhánh lỗi phù hợp câu hỏi: TTL, DF, header lỗi, sai thứ tự hoặc mất F2. Hành trình lỗi không được giao payload. TTL hiển thị tại B thuộc từng fragment; không suy diễn TTL của header nội bộ được dựng sau reassembly.",
+    "refs": [
+      "router",
+      "ip",
+      "host"
+    ]
+  },
+  {
+    "topic": "Tổng kết bằng lập luận",
+    "title": "Hãy tự kể lại hành trình IP.",
+    "claim": "Hiểu IP là giải thích được mỗi lần xử lý gói tin, cùng điều kiện và giới hạn của nó.",
+    "kind": "summary",
+    "lab": "full",
+    "points": [
+      "Nguồn: đóng gói header và payload; địa chỉ chỉ là một phần của giao thức.",
+      "Router: kiểm tra, chọn next hop, giảm TTL; chia mảnh khi cần và được phép.",
+      "Đích: ghép đủ rồi giao lên trên. IP không tự truyền lại hay bảo đảm thứ tự."
+    ],
+    "notes": "Gợi ý 1 phút. Đóng lab và mời người nghe kể lại mà không nhìn thông số. Hỏi một câu phản biện: tại sao checksum header hợp lệ vẫn chưa chứng minh payload nguyên vẹn?\nGiả định: IPv4 unicast, không NAT/tunnel/options; các mảnh không chồng lấn; ba router; ví dụ dùng địa chỉ tài liệu. Nếu có 20 phút, còn khoảng một phút để hỏi đáp. Nếu có 15 phút, rút phần checksum và các nhánh lỗi nâng cao, giữ hành trình chính.",
+    "refs": [
+      "course",
+      "router",
+      "host"
+    ]
+  }
 ];

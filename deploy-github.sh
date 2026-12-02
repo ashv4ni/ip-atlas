@@ -71,7 +71,7 @@ fi
 git config --local credential.https://github.com.helper ''
 git config --local --add credential.https://github.com.helper '!gh auth git-credential'
 
-git add -- .gitignore .github dist README.md DESIGN.md compose.yaml package.json \
+git add -- .gitignore .github dist README.md DESIGN.md REVIEW-CHANGES.md compose.yaml package.json \
   verify.mjs tests/test_browser.py deploy-github.sh
 if ! git diff --cached --quiet; then
   git commit -m 'Publish IP Atlas with GitHub Pages'

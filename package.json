@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 127.0.0.1 --directory dist",
-    "check": "node --check dist/app.js && node --check dist/lesson-data.js && node verify.mjs"
+    "check": "node --check dist/app.js && node --check dist/labs.js && node --check dist/lab-data.js && node --check dist/lesson-data.js && node --check dist/ip-core.js && node verify.mjs"
   }
 }
